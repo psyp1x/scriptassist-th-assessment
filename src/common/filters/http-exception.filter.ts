@@ -12,25 +12,36 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const status = exception.getStatus();
     const exceptionResponse = exception.getResponse();
 
-    // TODO: Implement comprehensive error handling
-    // This filter should:
-    // 1. Log errors appropriately based on their severity
-    // 2. Format error responses in a consistent way
-    // 3. Include relevant error details without exposing sensitive information
-    // 4. Handle different types of errors with appropriate status codes
+    // Log based on status code severity
+    const logLevel = status >= 500 ? 'error' : status >= 400 ? 'warn' : 'log';
 
-    this.logger.error(
-      `HTTP Exception: ${exception.message}`,
-      exception.stack,
+    const errorMessage = typeof exceptionResponse === 'string'
+      ? exceptionResponse
+      : (exceptionResponse as any).message || exception.message;
+
+    this.logger[logLevel](
+      `HTTP ${status} Error: ${errorMessage}`,
+      {
+        url: request.url,
+        method: request.method,
+        ip: request.ip,
+        userAgent: request.get('User-Agent'),
+        stack: exception.stack,
+      },
     );
 
-    // Basic implementation (to be enhanced by candidates)
-    response.status(status).json({
+    // Format consistent error response
+    const errorResponse = {
       success: false,
       statusCode: status,
-      message: exception.message,
+      message: errorMessage,
       path: request.url,
       timestamp: new Date().toISOString(),
-    });
+      ...(process.env.NODE_ENV === 'development' && {
+        stack: exception.stack,
+      }),
+    };
+
+    response.status(status).json(errorResponse);
   }
 } 

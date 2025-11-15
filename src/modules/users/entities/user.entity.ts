@@ -1,6 +1,8 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { Task } from '../../tasks/entities/task.entity';
 import { Exclude } from 'class-transformer';
+
+// Forward declaration to avoid circular import
+type Task = any;
 
 @Entity('users')
 export class User {
@@ -20,7 +22,7 @@ export class User {
   @Column({ default: 'user' })
   role: string;
 
-  @OneToMany(() => Task, (task) => task.user)
+  @OneToMany('Task', 'user')
   tasks: Task[];
 
   @CreateDateColumn({ name: 'created_at' })

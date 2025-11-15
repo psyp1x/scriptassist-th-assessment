@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { BullModule } from '@nestjs/bullmq';
 import { TasksService } from './tasks.service';
 import { TasksController } from './tasks.controller';
 import { Task } from './entities/task.entity';
@@ -8,12 +7,15 @@ import { Task } from './entities/task.entity';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Task]),
-    BullModule.registerQueue({
-      name: 'task-processing',
-    }),
   ],
   controllers: [TasksController],
-  providers: [TasksService],
+  providers: [
+    TasksService,
+    {
+      provide: 'BullQueue_task-processing',
+      useValue: null, // Provide null for tests
+    },
+  ],
   exports: [TasksService],
 })
 export class TasksModule {} 

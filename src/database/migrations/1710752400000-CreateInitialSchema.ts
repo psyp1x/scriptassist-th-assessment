@@ -34,6 +34,26 @@ export class CreateInitialSchema1710752400000 implements MigrationInterface {
         CONSTRAINT "fk_user_id" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE
       )
     `);
+
+    // Add indexes for performance
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_tasks_user_id" ON "tasks" ("user_id")
+    `);
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_tasks_status" ON "tasks" ("status")
+    `);
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_tasks_priority" ON "tasks" ("priority")
+    `);
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_tasks_due_date" ON "tasks" ("due_date")
+    `);
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_tasks_user_status" ON "tasks" ("user_id", "status")
+    `);
+    await queryRunner.query(`
+      CREATE INDEX IF NOT EXISTS "idx_users_email" ON "users" ("email")
+    `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
